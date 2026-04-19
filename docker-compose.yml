@@ -1,0 +1,31 @@
+services:
+  ai-trading-bot:
+    build: .
+    container_name: bybit-bot-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./locales:/app/locales
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - /app/node_modules
+    command: npx tsx watch src/index.ts
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+    depends_on:
+      - redis
+  redis:
+    image: redis:7-alpine
+    container_name: bybit-bot-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
